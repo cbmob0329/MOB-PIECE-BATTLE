@@ -11,3 +11,10 @@ export function grantTowerFigures(profile,enemy,{master=false,rng=Math.random}={
  }
  return entries;
 }
+
+// A floor-five round is not a reward unit: the entire best-of-five is.
+// Do not backfill partial wins from saved in-progress matches.
+export function grantTowerMatchFigures(profile,match,{won,victory,rng=Math.random}={}){
+ if(won!==true||(match.floor===5&&victory!==true))return [];
+ return grantTowerFigures(profile,match.enemy,{master:match.floor===5,rng});
+}

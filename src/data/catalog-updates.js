@@ -10,7 +10,8 @@ import {applyBattleCorrections} from './battle-corrections.js';
 import {applyOct05Spec} from './oct05-spec.js';
 import {extendPieceCatalog} from './piece-catalog.js';
 import {applyOceanSeries} from './ocean-series.js';
+import {fillMobPassives} from './mob-missing-passives.js';
 
 // Shared by runtime and master regeneration; keep user-approved overlays last.
 export const applyPriorCatalogUpdates=base=>applyOct15(applyOct14(applyOct10Additions(applyOct07Skills(applyOct07Safe(applyOct06Spec(applyBattleCorrections(applyOct05Spec(extendPieceCatalog(base)))))))));
-export const applyCatalogUpdates=base=>applyMbAdventure(applyDorayakiSeries(applyOceanSeries(applyPriorCatalogUpdates(base))));
+export const applyCatalogUpdates=base=>fillMobPassives(applyMbAdventure(applyDorayakiSeries(applyOceanSeries(applyPriorCatalogUpdates(base)))));

@@ -1,3 +1,4 @@
+import {campaignTactics} from '../data/tower-curriculum.js';
 import {masterDialogue} from '../data/tower-master-dialogue.js';
 import {towerCpuArt} from '../data/tower-cpu-art.js';
 import {recordProgressBattle} from '../game/progression.js';
@@ -8,7 +9,7 @@ import {practicePanel,handlePractice} from './practice.js';
 import {campaignOpponent,campaignOpponentCount} from '../data/tower-campaign.js';
 import {sound} from '../audio/audio.js';
 import {campaignView as towerState,currentCampaignTower,prepareCampaignStart as prepareTowerStart,prepareCampaignResult as prepareTowerResult,campaignMatchRequest as towerMatchRequest,prepareCampaignAbandon as prepareTowerAbandon} from '../game/tower-campaign.js';
-import {towerDeckOptions,prepareTowerThirdDeck} from '../game/tower.js';
+import {towerDeckOptions,towerMasterDeckOptions,towerLineupShortages} from '../game/tower.js';
 import {launchBattle} from './soulDuelRuntime.js';
 import {commitProfile,saveProfile} from '../game/profile.js?v=7.3.0';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,7 +22,7 @@ const score=a=>{const w=a.results.filter(Boolean).length;return `${w}勝 / ${a.r
 const floorOpen=(profile,n)=>Number.isInteger(n)&&n>=1&&n<=5&&(n===1||towerState(profile).cleared.includes(n-1));
 const lockedFloor=n=>`<section class="tower-locked"><span aria-hidden="true">♙</span><div><h3>${n}階は未解放</h3><p>${n-1}階をクリアすると挑戦できます。<br>まずは挑戦できる階を進めましょう。</p></div></section>`;
 const representative=(ctx,deck=[])=>deck.includes(ctx.profile.centerId)?ctx.profile.centerId:deck.find(id=>ctx.byId.has(id))||ctx.profile.centerId;
-const options=(ctx,key)=>towerDeckOptions(ctx.profile).map(o=>`<option value="${o.key}" ${o.key===key?'selected':''} ${o.check.valid?'':'disabled'}>${esc(o.name)}${o.check.valid?' · 45枚':' · 要編集'}</option>`).join('');
+const options=(rows,key)=>'<option value="" '+(key?'':'selected')+'>デッキを選ぶ</option>'+rows.map(o=>`<option value="${o.key}" ${o.key===key?'selected':''} ${o.check.valid?'':'disabled'}>${esc(o.name)}${o.check.valid?' · 45枚':' · 要編集'}</option>`).join('');
 export function towerScreen(ctx){
  const grassTower=towerDefinition(ctx),t=towerState(ctx.profile),a=t.active,last=t.last;
  const top=`<header class="tower-heading"><button data-go="home" aria-label="ホームに戻る">‹</button><div><h1>${grassTower.title}</h1></div><button data-go="shop" aria-label="ショップ">ショップ</button></header>`;
@@ -34,8 +35,15 @@ export function towerScreen(ctx){
 function setupMarkup(ctx){
  if(!floorOpen(ctx.profile,floor))return lockedFloor(floor);
  const tower=towerDefinition(ctx),f=tower.floors.find(f=>f.id===floor),boss=floor===5,deck=towerDeckOptions(ctx.profile).find(o=>o.key===keys[0])?.deck||[],enemyId=campaignOpponent(tower,floor,opponentSlot),count=i=>order.filter(x=>x===i).length;
- const legal=keys.length===(boss?3:1)&&new Set(keys).size===keys.length&&keys.every(k=>towerDeckOptions(ctx.profile).some(o=>o.key===k&&o.check.valid))&&(!boss||[0,1,2].every(i=>count(i)<=2));
- return `<div class="tower-modal" role="dialog" aria-modal="true" aria-label="${floor}階への挑戦"><section class="tower-sheet tower-duel-sheet ${boss?'boss':''}"><header><div><small>${tower.name} · ${floor}階</small><h2>${boss?'タワーマスターに挑戦':'この相手と対戦'}</h2></div><button data-tower-cancel aria-label="閉じる">×</button></header>${versusStage({playerId:representative(ctx,deck),enemyId,enemyArt:towerCpuArt(tower,floor,opponentSlot),enemyLabel:boss?'タワーマスター':'対戦相手'})}<p class="tower-opponent-line">「${esc(boss?masterDialogue(tower.id):tower.greeting)}」</p><p class="tower-battle-rule">${boss?'3つのデッキで、先に3勝。':tower.id==='mob'?'この相手に勝つと次の階へ。':'3人全員に勝つと次の階へ。'}</p><div class="tower-deck-choices">${keys.map((k,i)=>`<label><b>${boss?'デッキ'+'ABC'[i]:'使用デッキ'}</b><select data-tower-deck="${i}" aria-label="デッキ${boss?'ABC'[i]:'選択'}">${options(ctx,k)}</select></label>`).join('')}</div>${boss?`<p class="tower-limit">各デッキは2回まで <b>${[0,1,2].map(i=>'ABC'[i]+' '+count(i)+'/2').join('　')}</b></p><div class="tower-assignment">${order.map((d,i)=>`<div><strong>第${i+1}戦</strong><div>${[0,1,2].map(n=>`<button data-tower-assign="${i}:${n}" aria-label="第${i+1}戦 デッキ${'ABC'[n]}" aria-pressed="${d===n}" ${d!==n&&count(n)>=2?'disabled':''}>${'ABC'[n]}</button>`).join('')}</div></div>`).join('')}</div><p class="tower-note">先に3勝した時点で終了。開始後は編成を変更できません。</p>`:''}<footer class="tower-confirm"><button data-tower-cancel>戻る</button><button class="tower-primary" data-tower-start ${legal?'':'disabled'}>対戦をはじめる</button></footer></section></div>`;
+ const rows=boss?towerMasterDeckOptions(ctx.profile):towerDeckOptions(ctx.profile);
+ const tactic=campaignTactics(tower,floor,opponentSlot)?.note;
+ const selected=keys.map(k=>rows.find(o=>o.key===k&&o.check.valid));
+ const allPicked=selected.length===(boss?3:1)&&selected.every(Boolean)&&new Set(keys).size===keys.length;
+ const shortages=boss&&allPicked?towerLineupShortages(selected,ctx.profile.owned):[];
+ const legal=allPicked&&!shortages.length&&(!boss||[0,1,2].every(i=>count(i)<=2));
+ const warnings=boss?('<p class="tower-note">保存したデッキから3枠。3枠の合計で、所持している体数まで使えます。</p>'+
+ (shortages.length?'<p class="tower-note" role="alert"><strong>所持数が足りません：</strong>'+shortages.slice(0,4).map(o=>esc(ctx.byId.get(o.id)?.name||o.id)+'（必要'+o.needed+'／所持'+o.owned+'）').join('、')+(shortages.length>4?' ほか'+(shortages.length-4)+'種':'')+'</p>':!allPicked?'<p class="tower-note">別々のデッキ枠を選んでください。<button data-go="deck">デッキ編成へ</button></p>':'')) : '';
+ return `<div class="tower-modal" role="dialog" aria-modal="true" aria-label="${floor}階への挑戦"><section class="tower-sheet tower-duel-sheet ${boss?'boss':''}"><header><div><small>${tower.name} · ${floor}階</small><h2>${boss?'タワーマスターに挑戦':'この相手と対戦'}</h2></div><button data-tower-cancel aria-label="閉じる">×</button></header>${versusStage({playerId:representative(ctx,deck),enemyId,enemyArt:towerCpuArt(tower,floor,opponentSlot),enemyLabel:boss?'タワーマスター':'対戦相手'})}<p class="tower-opponent-line">「${esc(boss?masterDialogue(tower.id):tower.greeting)}」</p><p class="tower-battle-rule">${boss?'3つのデッキで、先に3勝。':tower.id==='mob'?'この相手に勝つと次の階へ。':'3人全員に勝つと次の階へ。'}</p><div class="tower-deck-choices">${keys.map((k,i)=>`<label><b>${boss?'デッキ'+'ABC'[i]:'使用デッキ'}</b><select data-tower-deck="${i}" aria-label="デッキ${boss?'ABC'[i]:'選択'}">${options(rows,k)}</select></label>`).join('')}</div>${tactic?`<p class="tower-note"><strong>攻略のヒント：</strong>${esc(tactic)}</p>`:''}${warnings}${boss?`<p class="tower-limit">各デッキは2回まで <b>${[0,1,2].map(i=>'ABC'[i]+' '+count(i)+'/2').join('　')}</b></p><div class="tower-assignment">${order.map((d,i)=>`<div><strong>第${i+1}戦</strong><div>${[0,1,2].map(n=>`<button data-tower-assign="${i}:${n}" aria-label="第${i+1}戦 デッキ${'ABC'[n]}" aria-pressed="${d===n}" ${d!==n&&count(n)>=2?'disabled':''}>${'ABC'[n]}</button>`).join('')}</div></div>`).join('')}</div><p class="tower-note">先に3勝した時点で終了。開始後は編成を変更できません。</p>`:''}<footer class="tower-confirm"><button data-tower-cancel>戻る</button><button class="tower-primary" data-tower-start ${legal?'':'disabled'}>対戦をはじめる</button></footer></section></div>`;
 }
 function commit(next){if(!commitProfile(next))throw Error('保存できませんでした。操作は確定していません。');}
 export function handleTowerChange(el,ctx,{render}){if(!el.hasAttribute('data-tower-deck'))return false;keys[Number(el.dataset.towerDeck)]=el.value;render();return true;}
@@ -45,10 +53,10 @@ export async function handleTower(button,ctx,{render,toast}){
  if(![...button.attributes].some(a=>a.name.startsWith('data-tower-')))return false;if(locked)return true;
  try{
  if(button.dataset.towerLevel){mapFloor=Number(button.dataset.towerLevel);render();}
- else if(button.dataset.towerFloor){const requested=Number(button.dataset.towerFloor);if(!floorOpen(ctx.profile,requested)){floor=null;mapFloor=Math.min(5,Math.max(1,requested||1));render();return true;}if(!sheetHistory){history.pushState({...(history.state||{}),towerSheet:true},'');sheetHistory=true;}floor=Number(button.dataset.towerFloor);sound.play(floor===5?'start':'select',{sampleId:floor===5?99:100,durationLimit:floor===5?1.4:.5});opponentSlot=Number(button.dataset.towerSlot||0);const valid=towerDeckOptions(ctx.profile).filter(o=>o.check.valid);keys=floor===5?[valid[0]?.key,valid.find(o=>o.key!==valid[0]?.key&&JSON.stringify(o.deck)!==JSON.stringify(valid[0]?.deck))?.key,'starter:mix']:[(valid.find(o=>o.key==='slot:'+ctx.profile.soulDeckSlot)||valid[0])?.key];order=[0,1,2,0,1];render();}
+ else if(button.dataset.towerFloor){const requested=Number(button.dataset.towerFloor);if(!floorOpen(ctx.profile,requested)){floor=null;mapFloor=Math.min(5,Math.max(1,requested||1));render();return true;}if(!sheetHistory){history.pushState({...(history.state||{}),towerSheet:true},'');sheetHistory=true;}floor=Number(button.dataset.towerFloor);sound.play(floor===5?'start':'select',{sampleId:floor===5?99:100,durationLimit:floor===5?1.4:.5});opponentSlot=Number(button.dataset.towerSlot||0);const valid=(floor===5?towerMasterDeckOptions(ctx.profile):towerDeckOptions(ctx.profile)).filter(o=>o.check.valid);keys=floor===5?[valid[0]?.key||'',valid[1]?.key||'',valid[2]?.key||'']:[(valid.find(o=>o.key==='slot:'+ctx.profile.soulDeckSlot)||valid[0])?.key];order=[0,1,2,0,1];render();}
  else if(button.hasAttribute('data-tower-cancel')){floor=null;abandon=false;if(sheetHistory){sheetHistory=false;history.back();}render();}
  else if(button.dataset.towerAssign){const [i,n]=button.dataset.towerAssign.split(':').map(Number);order[i]=n;render();}
- else if(button.hasAttribute('data-tower-third')){commit(prepareTowerThirdDeck(ctx.profile));location.hash='deck';toast('支給カードを組み替えました。自由に編集できます。');}
+
  else if(button.hasAttribute('data-tower-abandon')){abandon=true;render();}
  else if(button.hasAttribute('data-tower-abandon-confirm')){commit(prepareTowerAbandon(ctx.profile));abandon=false;render();}
  else if(button.hasAttribute('data-tower-start')){locked=true;commit(prepareTowerStart(ctx.profile,floor,keys,order,opponentSlot));floor=null;if(sheetHistory){sheetHistory=false;history.back();}await playCurrent(ctx,render);}
