@@ -66,7 +66,7 @@ export async function handleTower(button,ctx,{render,toast}){
  }catch(e){toast(e.message,'error');}finally{locked=false;}return true;
 }
 
-async function playCurrent(ctx,render){const request=towerMatchRequest(ctx.profile);sound.stopAll();await launchBattle({profile:ctx.profile,request,saveProfile,onResolved:result=>{const out=prepareTowerResult(ctx.profile,request.towerToken,result.won);recordProgressBattle(out.next,result,request);commit(out.next);return {message:out.message,reward:out.reward};}});render();}
+async function playCurrent(ctx,render){const request=towerMatchRequest(ctx.profile);sound.stopAll();await launchBattle({profile:ctx.profile,request,saveProfile,onResolved:result=>{const out=prepareTowerResult(ctx.profile,request.towerToken,result.won);recordProgressBattle(out.next,result,{...request,masterSeriesWon:request.floor===5&&out.finished&&result.won===true});commit(out.next);return {message:out.message,reward:out.reward};}});render();}
 function towerDefinition(ctx){const t=currentCampaignTower(ctx.profile);return {...t,floors:Array.from({length:5},(_,i)=>({id:i+1,rank:i===4?t.bossRank:t.id==='grass'&&i===3?'E':t.rank,name:i===4?'タワーマスター':(i+1)+'F',opponent:ctx.byId.get(campaignOpponent(t,i+1))?.name,dialogue:t.dialogue}))};}
 function campaignMap(ctx,t,tower){
  const last=t.last;if(mapTower!==tower.id){mapTower=tower.id;mapFloor=Math.min(5,t.cleared.length+1);}
