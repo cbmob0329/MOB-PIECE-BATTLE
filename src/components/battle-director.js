@@ -24,6 +24,7 @@ export function createBattleDirector(root,{profile,style}){
   if(e.type==='attack')return {time:650,kind:'attack '+(e.attackType==='魔法'?'magic':'physical'),title:`ATK ${e.atk} <small>VS</small> DEF ${e.def}`,sub:'アタック！',body:`<div class="fx-combat"><div class="fx-attacker">${image(e.id)}</div><i class="fx-projectile"></i><i class="fx-impact"></i><div class="fx-defender">${image(e.targetId)}</div></div>`};
   if(e.type==='hit')return {time:460,kind:'hit',title:e.damage?'HIT!':'DAMAGE ZERO',sub:e.damage?'相手LIFEへ！':'ライフダメージなし',body:`<div class="fx-damage">${e.damage?'−'+e.damage:'0'}</div><i class="fx-energy" style="--direction:${e.side===0?'120px':'-120px'}"></i>${particles()}`};
   if(e.type==='defeat')return {time:480,kind:'defeat',title:'撃破！',sub:name,body:`<div class="fx-break">${image(e.id)}${particles()}</div>`};
+  if(e.type==='passive')return {time:680,kind:'passive',title:esc(e.label),sub:(e.side===0?'自分':'相手')+' · '+name,body:`<div class="fx-passive-badge" role="status"><span>${image(e.id)}</span><div><small>パッシブ発動</small><b>${esc(name)}</b><p>${esc(e.label)}</p></div></div>`};
   if(e.type==='guard')return {time:420,kind:'guard',title:esc(e.label||'ガード！'),sub:'DEFENSE',body:`<div class="fx-shield">${image(e.id)}<i></i></div>`};
   if(e.type==='battle')return {time:380,kind:'phase',title:'BATTLE PHASE',sub:e.side===0?'攻撃するフィギュアを選ぼう！':'相手のバトルフェイズ',body:''};
   if(e.type==='end')return {time:300,kind:'phase',title:'TURN END',sub:'次のソウルへ、バトンを。',body:''};

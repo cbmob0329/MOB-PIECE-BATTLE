@@ -129,3 +129,11 @@
 }
 .motion-reduced .fx-particles{display:none}
 @media(prefers-reduced-motion:reduce){.fx-particles{display:none}}
+
+.battle-cue.cue-passive{background:none;place-items:start center;pointer-events:none;padding:0}
+.battle-cue.cue-passive :is(.fx-rays,.fx-title){display:none}
+.fx-passive-badge{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:7px;border:2px solid #9cc6ab;background:#183632;color:#fff4dc;box-shadow:0 3px #222332;border-radius:9px;padding:6px 9px;width:min(88vw,310px);margin-top:8dvh;text-align:left}
+.fx-passive-badge img{width:42px;height:46px;object-fit:contain}
+.fx-passive-badge small{color:#ace3be;font-size:11px;font-weight:900}
+.fx-passive-badge b{display:block;font-size:13px;line-break:strict;text-wrap:balance}
+.fx-passive-badge p{margin:1px 0 0;color:#fff4dc;font-size:14px;line-break:strict;font-weight:850}

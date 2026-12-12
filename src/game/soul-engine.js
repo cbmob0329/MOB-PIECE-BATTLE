@@ -22,6 +22,17 @@ const emit=(s,type,data={})=>{if(type==='fusion'){s.missionCombat??={fusions:[0,
 const loseLife=(s,side,amount)=>{if(amount>0){s.missionCombat??={fusions:[0,0],lifeLost:[false,false]};s.missionCombat.lifeLost[side]=true;}s.players[side].life=Math.max(0,s.players[side].life-amount);};
 const info=p=>soulById.get(p.id);
 const passive=p=>p.passiveLost?{}:info(p).passive||{};
+// Presentation-only receipt. Do not call the rule-event pipeline for a notice:
+// an already-resolved passive must not trigger other mechanics a second time.
+const passiveReceipt=(s,p,side,label)=>{
+ const name=info(p).name;
+ log(s,name+'のパッシブ：'+label);
+ const event={seq:(s.eventSerial||0)+1,type:'passive',id:p.id,side,name,label};
+ s.events??=[];s.eventSerial=event.seq;s.events.push(event);
+ capturePresentation(s,event);s.events=s.events.slice(-180);
+};
+const statDelta=(n)=>n>0?'＋'+n:'−'+Math.abs(n);
+
 export const skillPlan=p=>{const plan=p.reactionPlan||info(p).soulSkill.runtimePlan||soulOverrides[p.id]?.plan||programs[info(p).soulSkill.program];return p.handOrigin?handPlan(plan,info(p).soulSkill.timing):plan;};
 const sharesAttribute=(a,b)=>a.split('/').some(x=>b.split('/').includes(x));
 const live=(s,side)=>s.players[side].field.filter(Boolean).map(f=>bindUnit(s,f));
@@ -351,10 +362,12 @@ export function canAttack(s,side,a,d){bindBattle(s,soulById);
 export function attack(s,side,uid,targetUid){
  const a=piece(s,side,uid),d=piece(s,1-side,targetUid);if(!canAttack(s,side,a,d))fail('この攻撃はできません（攻撃回数・対象・行動制限を確認）');
  s.moveChoice=null;d.targetedAttacks=(d.targetedAttacks||0)+1;a.attacks++;a.attackedTargets.push(d.uid);a.lastTarget=d.uid;clear(a,'defUntilAttack');
- if(passive(a)?.attackGrowth){a.permanentAtk+=info(a).passive.attackGrowth.atk;a.permanentDef+=info(a).passive.attackGrowth.def;}if(has(a,'attackSkillLock'))effect(d,'skillLock',true,s.turn);
+ const growth=passive(a)?.attackGrowth;
+ if(growth){a.permanentAtk+=growth.atk;a.permanentDef+=growth.def;}if(has(a,'attackSkillLock'))effect(d,'skillLock',true,s.turn);
  if(has(a,'ramp')){const ramp=a.effects.filter(e=>e.key==='ramp').at(-1);effect(a,'atk',ramp.value,ramp.statUntil===null?Infinity:ramp.statUntil??(has(a,'rampPersistent')?Infinity:s.turn));}if(passive(a)?.attackRamp)effect(a,'atk',info(a).passive.attackRamp,s.turn);
  s.pending={kind:'attack',side,uid,targetUid,combatDef:0,noDamage:false,survive:false};
  emit(s,'attack',{side,id:a.id,attribute:attribute(a),targetId:d.id,uid,targetUid,slot:s.players[side].field.indexOf(a),targetSlot:s.players[1-side].field.indexOf(d),atk:stats(a).atk+(a.attacks>=2?Number(value(a,'laterAtk')||0):0),def:stats(d).def,attackType:info(a).attackType});
+ if(growth&&(growth.atk||growth.def))passiveReceipt(s,a,side,[growth.atk?'ATK '+statDelta(growth.atk):'',growth.def?'DEF '+statDelta(growth.def):''].filter(Boolean).join(' / '));
  log(s,info(a).name+' → '+info(d).name+'へ攻撃宣言');if(!reactionOptions(s,1-side).length)passReaction(s,1-side);
 }
 function resolveCombat(s,event){
@@ -364,7 +377,7 @@ function resolveCombat(s,event){
  const def=Math.max(0,(ignore?info(d).def+d.permanentDef+values(d,'def').filter(v=>v<0).reduce((a,b)=>a+b,0)+sum(d,'defUntilAttack')+passiveBonus(d,soulById).def:stats(d).def)+(ignore?0:event.combatDef||0));
  const ward=d.effects.find(e=>e.key==='shieldCharges'&&e.value>0);if(ward){ward.value--;emit(s,'guard',{side:defenderSide,id:d.id,label:'残り '+ward.value+'回 · 無効化'});afterCombat(s,event,false);return;}
  if(has(d,'evadeAll')){log(s,info(d).name+'は攻撃を回避');afterCombat(s,event,false);return;}
- if(passive(d)?.evadeOnce&&d.evadeTurn!==s.turn){d.evadeTurn=s.turn;log(s,info(d).name+'が攻撃を回避');afterCombat(s,event,false);return;}
+ if(passive(d)?.evadeOnce&&d.evadeTurn!==s.turn){d.evadeTurn=s.turn;passiveReceipt(s,d,defenderSide,'攻撃を回避');afterCombat(s,event,false);return;}
  event.attackConnected=true;if(passive(a)?.hitDefDown)effect(d,'def',-passive(a).hitDefDown,Infinity);const firstGuard=(passive(d)?.firstAttackGuard||has(d,'firstAttackGuard'))&&d.receivedAttackTurn!==s.turn;d.receivedAttackTurn=s.turn;
  if(has(a,'instantKill')){remove(s,defenderSide,d,true,'skill',{side:event.side,uid:a.uid});afterCombat(s,event,!live(s,defenderSide).includes(d));return;}
  const destroyed=atk>def||(atk===def&&has(d,'equalKill'));
@@ -374,14 +387,16 @@ function resolveCombat(s,event){
  if(event.noDamage||shield>=0){damage=0;if(!event.noDamage&&shield>=0)enemy.teamEffects.splice(shield,1);}
  const reduction=enemy.teamEffects.findIndex(e=>e.key==='damageReduce'&&e.starts<=s.turn&&e.until>=s.turn);if(damage>0&&reduction>=0){damage=Math.max(0,damage-enemy.teamEffects[reduction].value);enemy.teamEffects.splice(reduction,1);}
  loseLife(s,defenderSide,damage);if(event.damageBoth)loseLife(s,1-defenderSide,damage);log(s,`${info(a).name} → ${info(d).name} · 差分 ${difference} / LIFE −${damage}`);emit(s,'hit',{side:event.side,id:a.id,targetId:d.id,targetUid:d.uid,targetSlot:enemy.field.indexOf(d),damage,life:enemy.life,atk,def});
- if(passive(d)?.battleSurviveCost&&d.survivedTurn!==s.turn){d.survivedTurn=s.turn;d.permanentDef-=passive(d).battleSurviveCost;afterCombat(s,event,false);return;}const team=enemy.teamEffects.findIndex(e=>e.key==='teamSurvive'&&e.until>=s.turn);
+ if(passive(d)?.battleSurviveCost&&d.survivedTurn!==s.turn){d.survivedTurn=s.turn;d.permanentDef-=passive(d).battleSurviveCost;passiveReceipt(s,d,defenderSide,'DEF −'+passive(d).battleSurviveCost+'で場に残る');afterCombat(s,event,false);return;}const team=enemy.teamEffects.findIndex(e=>e.key==='teamSurvive'&&e.until>=s.turn);
  const auraGuard=passiveBonus(d,soulById).battleGuard&&d.guardUsedTurn!==s.turn;if(auraGuard)d.guardUsedTurn=s.turn;
  if(passive(d).surviveStrongerAtk&&stats(a).atk>stats(d).atk){afterCombat(s,event,false);return;}if(auraGuard||has(d,'indestructible')||has(d,'battleImmune')||firstGuard||(passive(d)?.summonGuard&&d.summonTurn===s.turn)||event.survive||has(d,'survive')||team>=0){if(!event.survive&&!has(d,'indestructible')&&!has(d,'battleImmune')&&!firstGuard){if(has(d,'survive'))clear(d,'survive');else if(team>=0)enemy.teamEffects.splice(team,1);}log(s,info(d).name+'の撃破を無効化');afterCombat(s,event,false);return;}
  s.pending={...event,kind:'defeat',defeatHeal:d.effects.find(e=>e.key==='defeatHeal')||null};
  if(!reactionOptions(s,1-event.side).length)passReaction(s,1-event.side);
 }
 function afterCombat(s,event,destroyed){
- const defender=live(s,event.targetSide??1-event.side).find(f=>f.uid===event.targetUid);if(event.attackConnected&&defender)defender.permanentAtk+=passive(defender)?.hurtGrowth||0;bindBattle(s,soulById);
+ const hurtSide=event.targetSide??1-event.side,defender=live(s,hurtSide).find(f=>f.uid===event.targetUid);
+ if(event.attackConnected&&defender){const g=passive(defender)?.hurtGrowth||0;defender.permanentAtk+=g;if(g)passiveReceipt(s,defender,hurtSide,'被弾で ATK '+statDelta(g));}
+ bindBattle(s,soulById);
  const a=live(s,event.side).find(x=>x.uid===event.uid);if(a){
   if((event.attackConnected&&passive(a)?.attackDiscard||destroyed&&has(a,'killDiscard'))&&s.players[1-event.side].hand.length){const p=s.players[1-event.side],card=takeHand(p,0);putStoredCard(p,'grave',card.id,card.bonus);}
   if(destroyed){const g=passive(a).killGrowth;if(g){a.permanentAtk+=g.atk;a.permanentDef+=g.def;loseLife(s,1-event.side,g.damage);if(s.players[1-event.side].life===0)finish(s,event.side,'スキルでライフ0');}if(passive(a)?.killAction)queueAction(s,event.side,a.id,passive(a).killAction);if(passive(a)?.killDraw&&s.players[1-event.side].life>0)draw(s,event.side);if(passive(a)?.killEvolve){a.killCount=(a.killCount||0)+1;const rule=passive(a).killEvolve,p=s.players[event.side];if(a.killCount>=rule.count&&p.reserve.includes(rule.target)){const slot=p.field.indexOf(a);remove(s,event.side,a);const stored=takeStoredCard(p,'reserve',p.reserve.indexOf(rule.target));const next=instance(s,rule.target);restoreStrength(next,stored.usage);p.field[slot]=next;p.used.push(next.id);emit(s,'summon',{side:event.side,id:next.id,uid:next.uid,slot,...stats(next)});}}const heal=Number(passive(a)?.killHeal||0)+Number(value(a,'killHeal')||0)+Number(value(a,'nextAttackHeal')||0)+Number(value(a,'nextKillHeal')||0);if(heal)s.players[event.side].life=Math.min(400,s.players[event.side].life+heal);clear(a,'nextKillHeal');if(event.defeatHeal){const p=s.players[event.defeatHeal.sourceSide];p.life=Math.min(400,p.life+event.defeatHeal.value);}

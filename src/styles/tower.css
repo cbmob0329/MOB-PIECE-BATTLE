@@ -16,3 +16,123 @@
 .screen-loader progress{width:min(260px,70vw);height:14px;accent-color:#efca61}.screen-loader .loading-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}.loading-actions button{min-height:44px;padding:7px 12px;border-radius:10px;border:1px solid #ebd998;background:#fff2c6;color:#21473d;font-weight:bold}
 
 .tower-practice{margin:20px 0;padding:16px;border:1px solid #786849;border-radius:16px;background:#171d28}.tower-practice label{display:grid;gap:5px;margin:12px 0}.tower-practice select{min-width:0;width:100%;min-height:44px}.tower-practice summary{min-height:44px;cursor:pointer}.tower-practice .tower-assignment{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+
+.tower-usage{border:1px solid #a46c45;border-radius:10px;background:#fff4db;color:#35251e;margin:8px 0;padding:8px;word-break:normal;line-break:strict}
+.tower-usage summary{cursor:pointer;font-weight:850;min-height:34px;line-height:1.4}
+.tower-usage summary b{margin-left:.45em;background:#6a432d;color:#fff7dd;border-radius:4px;padding:2px 6px;font-size:.78em;white-space:nowrap}
+.tower-usage p{font-size:.78rem;margin:2px 0 7px;text-wrap:pretty}
+.tower-usage-scroll{max-height:230px;overflow:auto;overscroll-behavior:contain}
+.tower-usage-scroll:focus-visible{outline:2px solid #89442b;outline-offset:2px}
+.tower-usage table{border-collapse:collapse;width:100%;font-size:.75rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.tower-usage thead{position:sticky;top:0;background:#704b37;color:#fffbec}
+.tower-usage :is(th,td){padding:5px 4px;text-align:center;border-bottom:1px solid #dcc2a6;white-space:nowrap}
+.tower-usage th:first-child{text-align:left;min-width:75px;white-space:normal;text-wrap:pretty;overflow-wrap:anywhere}
+.tower-usage tbody tr:nth-child(even){background:#f7e4c4}
+.tower-usage tbody tr.short{background:#f9ded5;color:#682b25}
+.tower-usage th small{display:block;color:#842c25;font-size:.86em;font-weight:850}
+
+/* Expedition map: decorative scene, independently readable floor keys and encounter ticket. */
+.tower-page .tower-expedition { --map-ink:#222331; --map-copper:#9e4526; color:var(--map-ink); }
+.tower-page .tower-expedition .expedition-title{align-items:center;gap:8px;padding:0 0 9px;margin:0;}
+.tower-page .tower-expedition .expedition-title h2{font-size:clamp(19px,5.25vw,27px);line-height:1.18;margin-block:2px;word-break:normal;line-break:strict;text-wrap:pretty}
+.tower-page .tower-expedition .expedition-title p{color:#454235;font-size:12px;margin:2px 0 0;}
+.tower-page .tower-expedition .expedition-title small{color:#3d4544;font-weight:800}
+.tower-page .tower-expedition .tower-rank-pill{color:#fff3d0;background:#353442;white-space:nowrap;flex:none;}
+.tower-page .tower-scenic-view .tower-world{height:clamp(172px,28dvh,265px);margin:0;border:2px solid #3c3431;box-shadow:0 5px 0 #9a7d61;border-radius:20px}
+.tower-page .tower-scenic-view .world-diorama{left:12%;width:76%;height:96%;bottom:1%;}
+.tower-page .tower-scenic-view :is(.world-floor-path,.world-location){display:none}
+.tower-page .tower-route-tabs{position:static;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0 10px;padding:0;background:none;box-shadow:none;border:0}
+.tower-page .tower-route-stop{display:grid;place-content:center;gap:0;min-height:49px;min-width:0;padding:2px 1px;border-radius:10px;background:#fcf0cc;color:#252331;border:2px solid #514531;box-shadow:0 2px 0 #7f654c;line-height:1.1;touch-action:manipulation}
+.tower-page .tower-route-stop strong{font-size:20px;font-weight:950;line-height:1}
+.tower-page .tower-route-stop strong small{font-size:.6em;margin-left:1px}
+.tower-page .tower-route-stop span{padding-top:3px;font-size:11px;font-weight:850;white-space:nowrap}
+.tower-page .tower-route-stop.is-locked{background:#e2ddd2;color:#3e3940}
+.tower-page .tower-route-stop.is-cleared{background:#dbecc8;color:#203f31}
+.tower-page .tower-route-stop[aria-pressed=true]{color:#fff7d3;background:#914323;border-color:#41291f;box-shadow:0 3px 0 #41291f,inset 0 0 0 2px #edbc78}
+.tower-page .tower-roster{border:2px solid #514531;background:#fff7e0;padding:11px;margin:0 0 12px;border-radius:16px;box-shadow:0 4px 0 #c4a688}
+.tower-page .tower-roster .challenger-heading{margin:0;align-items:center}
+.tower-page .tower-roster .challenger-heading small{font-size:11px;color:#693a28}
+.tower-page .tower-roster .challenger-heading h3{font-size:17px;line-height:1.22;margin:1px 0 0}
+.tower-page .tower-roster .tower-floor-fraction{white-space:nowrap;border:1px solid #6b4c33;border-radius:7px;font-size:11px;padding:4px 6px;background:#eee0bf;color:#3d2c23}
+.tower-page .tower-roster p{font-size:12px;line-height:1.4;color:#414036;margin:5px 0 7px}
+.tower-page .tower-roster-grid{display:grid;gap:5px}
+.tower-page .tower-roster-card{display:grid;grid-template-columns:50px minmax(0,1fr) minmax(76px,auto);align-items:center;gap:6px;padding:4px;border:1px solid #b8a27f;border-radius:9px;background:#f1e2be;min-width:0}
+.tower-page .tower-roster-art{display:grid;place-items:center;isolation:isolate;width:50px;height:49px;border-radius:6px;background:radial-gradient(ellipse at 50% 64%,#fff4cc,#c9b48c);}
+.tower-page .tower-roster-art img{width:100%;height:100%;max-width:50px;max-height:49px;object-fit:contain;display:block;filter:drop-shadow(0 2px 1px #4d39275a);}
+.tower-page .tower-roster-card small{display:block;font-size:10px;color:#4e3c32}
+.tower-page .tower-roster-card h4{word-break:normal;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty;font-size:clamp(12px,3.4vw,15px);line-height:1.25;margin:2px 0 0}
+.tower-page .tower-roster-cta{background:#263e3c;color:#fff6ce;min-height:44px;border:2px solid #192e2b;border-radius:8px;box-shadow:0 2px 0 #263633;padding:2px 6px;font-size:12px;white-space:nowrap;touch-action:manipulation}
+.tower-page .tower-roster-cta:disabled{opacity:1;background:#dbd7c1;color:#4c4b3d;border-color:#a9a388;box-shadow:none}
+.tower-page .tower-reward-strip{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;margin-top:9px;padding:7px 5px 0;border-top:1px dashed #95735f;font-size:11px;line-height:1.5;color:#473429}
+.tower-page .tower-locked button{font-size:12px;min-height:44px;padding-inline:10px}
+@media(max-height:680px){.tower-page .tower-scenic-view .tower-world{height:151px}}
+
+.tower-page .tower-expedition .tower-atrium{position:absolute;inset:0;pointer-events:none;opacity:0}
+.tower-page .tower-expedition .tower-atrium>img{width:100%;height:100%;object-fit:cover;display:block}
+.tower-page .tower-expedition .atrium-ready .tower-atrium{opacity:1}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-back{z-index:0;}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-middle{z-index:1;}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-lower{z-index:3;}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-front{z-index:4;}
+.tower-page .tower-expedition .atrium-ready :is(.world-sky,.tower-depth-town,.tower-depth-ground,.tower-depth-front,.world-front,.world-path,.world-island){visibility:hidden}
+.tower-page .tower-expedition .atrium-ready .world-diorama{z-index:2;transform:none;bottom:5%;height:93%}
+.tower-page .tower-expedition .atrium-ready .world-diorama .tower-sprite{top:0;bottom:auto;left:50%;translate:-50% 0;height:100%;width:auto;aspect-ratio:4/5;max-width:none;}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-back img{object-position:50% 46%;filter:var(--atrium-tint,none)}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-middle img{object-position:50% 57%;filter:var(--atrium-tint,none)}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-lower img{object-position:center bottom;filter:var(--atrium-tint,none)}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-front img{object-position:center bottom;filter:var(--atrium-tint,none)}
+.tower-page .tower-expedition :is(.world-neon,.world-neon2,.world-sea,.world-shadow,.world-retro){--atrium-tint:hue-rotate(29deg) saturate(.88)}
+.tower-page .tower-expedition :is(.world-magma,.world-magma2,.world-desert,.world-desert2){--atrium-tint:hue-rotate(-23deg) saturate(1.1)}
+.tower-page .tower-expedition :is(.world-music,.world-sweets,.world-castle,.world-castle2){--atrium-tint:hue-rotate(-12deg) saturate(.76)}
+.tower-page .tower-expedition .atrium-ready .world-motes{z-index:5}
+/* Decoding is decorative and must not hold up the playable screen. */
+.tower-page .tower-expedition .tower-atrium{visibility:hidden;overflow:hidden}
+.tower-page .tower-expedition .atrium-ready .tower-atrium{visibility:visible}
+.tower-page .tower-expedition .atrium-ready .tower-atrium>img{object-fit:fill}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-back>img{object-fit:cover;object-position:50% 42%}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-middle>img{scale:1.035;translate:calc(var(--depth-x)*.28) calc(var(--depth-y)*.2)}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-lower>img{scale:1.035;translate:calc(var(--depth-x)*.65) calc(var(--depth-y)*.4)}
+.tower-page .tower-expedition .atrium-ready .tower-atrium-front>img{scale:1.035;translate:var(--depth-x) var(--depth-y)}
+.tower-page .tower-expedition .atrium-ready .world-diorama{z-index:5;left:auto;right:8px;bottom:8px;width:49px;height:59px;transform:none;border-radius:9px;background:#fbecbb;outline:2px solid #54443a;box-shadow:0 3px 0 #32282576}
+.tower-page .tower-expedition .atrium-ready .world-diorama .tower-sprite{left:50%;top:3px;height:53px;width:43px;transform:none}
+/* Tower floor keys are not application-wide bottom-navigation buttons. */
+.tower-page .tower-expedition .tower-route-tabs .tower-route-stop{width:100%;height:49px;justify-content:center;align-content:center;}
+.tower-page .tower-expedition .tower-rank-pill{background:#353442!important;color:#fff3d0;}
+@media(max-height:680px){
+ .tower-page:has(.tower-expedition) .tower-heading{padding-block:5px 2px;margin-bottom:4px;}
+ .tower-page .tower-scenic-view .tower-world{height:122px;}
+}
+.tower-page .tower-expedition .tower-route-tabs{height:auto;min-height:0;margin-bottom:9px}
+@media(max-height:680px){
+ .game-shell:has(.tower-expedition)>.topbar{grid-template-columns:minmax(0,1fr) 38px 44px;grid-template-rows:auto auto;min-height:0;}
+ .game-shell:has(.tower-expedition)>.topbar>.player{grid-column:1;grid-row:1}
+ .game-shell:has(.tower-expedition)>.topbar>.guide-help{grid-column:2;grid-row:1}
+ .game-shell:has(.tower-expedition)>.topbar>.settings{grid-column:3;grid-row:1}
+ .game-shell:has(.tower-expedition)>.topbar>.wallet{grid-column:1/-1;grid-row:2}
+}
+
+/* The receipt borrows the atlas' cool tones without covering the date or the totals. */
+.tower-week-receipt{position:relative;isolation:isolate;overflow:hidden;max-width:650px;margin:18px auto 36px;padding:clamp(16px,5vw,34px);border:1px solid #73d7ea;border-radius:24px;background:linear-gradient(155deg,#153349,#10172d 65%);box-shadow:0 12px 36px #05081288;color:#f3fbff;text-align:center}
+.tower-week-fog{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 52% -20%,#35cbe558,transparent 66%),repeating-linear-gradient(115deg,#91e4ed12 0 1px,transparent 1px 26px);pointer-events:none}
+.tower-week-receipt>small{font-weight:bold;color:#b1eafa;letter-spacing:.15em}
+.tower-week-receipt h1{margin:8px 0 20px;font-size:clamp(1.45rem,5vw,2rem)}
+.tower-week-calendar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;align-items:center}
+.tower-week-calendar:has(>div:only-child){grid-template-columns:minmax(0,1fr)}
+.tower-week-calendar>div{padding:9px 6px;border-radius:12px;background:#0e253b;border:1px solid #57879f;text-align:center}
+.tower-week-calendar span,.tower-week-calendar time{display:block;line-height:1.45}
+.tower-week-calendar span{font-size:.75rem;color:#d2efff}
+.tower-week-calendar time{font-weight:800;font-size:clamp(.82rem,3.35vw,1.15rem);overflow-wrap:normal}
+.tower-week-calendar .new-week{border-color:#93edff;box-shadow:0 0 14px #7be5ff40;animation:tower-week-arrive .42s ease-out both}
+@keyframes tower-week-arrive{from{transform:translateY(8px) scale(.97);opacity:.42}to{transform:none;opacity:1}}
+.tower-week-receipt .tower-week-message{color:#d4e9f8;line-height:1.6;margin:20px 0 10px}
+.tower-week-reward{background:#0e2339;border:1px solid #5b89a5;border-radius:14px;margin:16px 0;padding:13px}
+.tower-week-reward h2{font-size:.98rem;margin:0 0 8px;color:#f8e8b6}
+.tower-week-amount{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:9px;min-height:40px;align-items:center;text-align:left}
+.tower-week-amount b{color:#fdf2bf;font-variant-numeric:tabular-nums}
+.tower-week-icon{width:30px;height:30px;object-fit:contain}
+.tower-week-receipt>button{display:block;width:100%;min-height:48px;margin:18px 0 0;border:1px solid #c0faff;border-radius:12px;background:#125169;color:#fff;font-weight:800;font-size:1rem}
+.tower-week-receipt>button:focus-visible{outline:3px solid #ffe58f;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.tower-week-calendar .new-week{animation:none}}
+.reduce-motion .tower-week-calendar .new-week{animation:none}
+.tower-held-return{max-width:650px;margin:12px auto;padding:0 8px}
+.tower-held-return button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid #80e7f3;background:#154256;color:#fff;font-weight:800}

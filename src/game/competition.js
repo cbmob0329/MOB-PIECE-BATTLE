@@ -201,8 +201,8 @@ export function canAdvanceWeek(profile){
 }
 
 export function advanceWeek(profile){
-  const check=canAdvanceWeek(profile);if(!check.ok)throw new Error(check.reason);const d=profile.competition.date;
-  if(d.month===12&&d.week===4){archiveSeason(profile);d.year++;d.month=1;d.week=1;profile.competition.leaguePoints=0;profile.competition.rankUpCurrent=null;profile.competition.leagueFinal=null;profile.competition.masterChallenge=null;}
+  const check=canAdvanceWeek(profile);if(!check.ok)throw new Error(check.reason);let d=profile.competition.date;
+  if(d.month===12&&d.week===4){archiveSeason(profile);d=profile.competition.date;d.year++;d.month=1;d.week=1;profile.competition.leaguePoints=0;profile.competition.rankUpCurrent=null;profile.competition.leagueFinal=null;profile.competition.masterChallenge=null;}
   else if(d.week===4){d.month++;d.week=1;profile.competition.rankUpCurrent=null;}
   else d.week++;
   syncCompetition(profile);return d;

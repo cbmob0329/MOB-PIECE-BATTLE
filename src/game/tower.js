@@ -14,10 +14,19 @@ export function towerDeckOptions(profile){
  return [...saved,...templates].map(o=>({...o,check:validateSoulDeck(o.deck,profile.owned,{profile,slot:o.slot})}));
 }
 // A tower lineup reserves physical copies by exact figure ID. Normal deck presets are independent.
+export function towerLineupUsage(decks,owned){
+ const groups=new Map(),slots=decks.length;
+ decks.forEach((d,i)=>{
+  for(const id of d?.ids??d?.deck??[]){
+   const g=groups.get(id)??{id,needed:0,owned:owned?.[id]||0,byDeck:Array(slots).fill(0)};
+   g.byDeck[i]++;g.needed++;groups.set(id,g);
+  }
+ });
+ return [...groups.values()];
+}
 export function towerLineupShortages(decks,owned){
- const used=new Map();
- for(const d of decks)for(const id of d.ids??d.deck??[])used.set(id,(used.get(id)||0)+1);
- return [...used].filter(([id,n])=>n>(owned?.[id]||0)).map(([id,needed])=>({id,needed,owned:owned?.[id]||0}));
+ return towerLineupUsage(decks,owned).filter(g=>g.needed>g.owned)
+  .map(({id,needed,owned})=>({id,needed,owned}));
 }
 export function towerMasterDeckOptions(profile){return towerDeckOptions(profile).filter(o=>o.key.startsWith('slot:'));}
 export function towerMasterDecks(profile,keys){

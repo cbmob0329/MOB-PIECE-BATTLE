@@ -25,7 +25,9 @@ export function applyPieceStarter(profile,id){
 }
 
 export function selectCpuStarter(difficulty='normal',random=Math.random){
- const pool=initialRelease.starters;
+ // MB-series retirements can invalidate a previously released starter template.
+ const pool=initialRelease.starters.filter(starter=>validateSoulDeck(starter.deck).valid);
+ if(!pool.length)throw Error('使用できる対戦相手のデッキがありません。');
  const index=Math.max(0,Math.min(pool.length-1,Math.floor(random()*pool.length))),starter=pool[index];
  return {id:starter.id,name:starter.name,deck:[...starter.deck]};
 }
