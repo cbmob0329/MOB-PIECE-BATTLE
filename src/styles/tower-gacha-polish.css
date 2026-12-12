@@ -13,3 +13,5 @@
 .theme-soldiers .theme-scenery i{position:absolute;width:20%;height:45%;top:14%;left:7%;background:linear-gradient(90deg,#b27931,#ffe1a0,#b27931);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);filter:drop-shadow(0 6px 3px #0005)}
 .theme-soldiers .theme-scenery i:nth-child(2){left:40%;top:7%;background:linear-gradient(90deg,#355645,#769d72,#355645)}.theme-soldiers .theme-scenery i:nth-child(3){left:73%}
 .theme-ring .holo-figures,.theme-soldiers .holo-figures{z-index:3}
+
+.tower-intro-layers{position:absolute;inset:0;pointer-events:none;opacity:.48}.tower-intro-layers img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.tower-entry-scene .tower-entry-banner,.tower-entry-scene .versus-stage{z-index:1}

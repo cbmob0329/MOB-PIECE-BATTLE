@@ -75,8 +75,6 @@
 .tower-page .tower-expedition .atrium-ready .tower-atrium-lower{z-index:3;}
 .tower-page .tower-expedition .atrium-ready .tower-atrium-front{z-index:4;}
 .tower-page .tower-expedition .atrium-ready :is(.world-sky,.tower-depth-town,.tower-depth-ground,.tower-depth-front,.world-front,.world-path,.world-island){visibility:hidden}
-.tower-page .tower-expedition .atrium-ready .world-diorama{z-index:2;transform:none;bottom:5%;height:93%}
-.tower-page .tower-expedition .atrium-ready .world-diorama .tower-sprite{top:0;bottom:auto;left:50%;translate:-50% 0;height:100%;width:auto;aspect-ratio:4/5;max-width:none;}
 .tower-page .tower-expedition .atrium-ready .tower-atrium-back img{object-position:50% 46%;filter:var(--atrium-tint,none)}
 .tower-page .tower-expedition .atrium-ready .tower-atrium-middle img{object-position:50% 57%;filter:var(--atrium-tint,none)}
 .tower-page .tower-expedition .atrium-ready .tower-atrium-lower img{object-position:center bottom;filter:var(--atrium-tint,none)}
@@ -93,8 +91,6 @@
 .tower-page .tower-expedition .atrium-ready .tower-atrium-middle>img{scale:1.035;translate:calc(var(--depth-x)*.28) calc(var(--depth-y)*.2)}
 .tower-page .tower-expedition .atrium-ready .tower-atrium-lower>img{scale:1.035;translate:calc(var(--depth-x)*.65) calc(var(--depth-y)*.4)}
 .tower-page .tower-expedition .atrium-ready .tower-atrium-front>img{scale:1.035;translate:var(--depth-x) var(--depth-y)}
-.tower-page .tower-expedition .atrium-ready .world-diorama{z-index:5;left:auto;right:8px;bottom:8px;width:49px;height:59px;transform:none;border-radius:9px;background:#fbecbb;outline:2px solid #54443a;box-shadow:0 3px 0 #32282576}
-.tower-page .tower-expedition .atrium-ready .world-diorama .tower-sprite{left:50%;top:3px;height:53px;width:43px;transform:none}
 /* Tower floor keys are not application-wide bottom-navigation buttons. */
 .tower-page .tower-expedition .tower-route-tabs .tower-route-stop{width:100%;height:49px;justify-content:center;align-content:center;}
 .tower-page .tower-expedition .tower-rank-pill{background:#353442!important;color:#fff3d0;}
